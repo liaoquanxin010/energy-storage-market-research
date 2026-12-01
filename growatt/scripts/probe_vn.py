@@ -27,7 +27,9 @@ def cards(path="/products", site=None):
     site = (site or os.environ.get("GROWATT_FRONT_SITE") or DEFAULT_SITE).rstrip("/")
     _, html = get(site + path)
     out = []
-    for m in re.finditer(r'<a[^>]+href="([^"\]*?' + path + r'/([^"/?#]+))"[^>]*>(.*?)</a>', html, re.S):
+    q = chr(34)
+    pat = r'<a[^>]+href=' + q + r'([^' + q + r']*?' + path + r'/([^"/?#]+))' + q + r'[^>]*>(.*?)</a>'
+    for m in re.finditer(pat, html, re.S):
         href, slug, inner = m.group(1), m.group(2), m.group(3)
         t = re.search(r"<h6[^>]*>(.*?)</h6>", inner, re.S) or re.search(r"<h[1-5][^>]*>(.*?)</h[1-5]>", inner, re.S)
         title = re.sub(r"<[^>]+>", "", t.group(1)).strip() if t else ""
